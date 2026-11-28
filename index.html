@@ -1,0 +1,2120 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tito Rizki Purnomo </title>
+    <meta
+      name="description"
+      content="Network Engineer portfolio featuring a fullscreen interactive 3D Three.js network topology canvas and a clean modern design."
+    />
+    <meta property="og:title" content="Tito Rizki Purnomo Portfolio" />
+    <meta
+      property="og:description"
+      content="Network Engineer Portfolio — BGP/MPLS Backbone Architecture, EVPN-VXLAN Data Centers, and NetDevOps Automation."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- Google Fonts: Plus Jakarta Sans (Display & Body) + JetBrains Mono (Tabular Telemetry/ASN) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="icon" type="image/webp" href="/src/assets/images/icon.webp" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+              mono: ['"JetBrains Mono"', 'monospace'],
+            },
+            colors: {
+              canvas: '#050814',
+              surface: '#0A1124',
+              panel: '#101A36',
+            },
+          },
+        },
+      };
+    </script>
+
+    <!-- Import Map for Three.js & Addons via CDN -->
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+        }
+      }
+    </script>
+
+    <script>
+      document.documentElement.classList.add('anim-ready');
+    </script>
+
+    <style>
+      html,
+      body {
+        background-color: #050814;
+        color: #e2e8f0;
+        font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        overflow-x: clip;
+      }
+      .tabular-nums {
+        font-variant-numeric: tabular-nums;
+      }
+      .text-balance {
+        text-wrap: balance;
+      }
+      #network-canvas-container canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      @keyframes software-marquee {
+        0% {
+          transform: translate3d(0, 0, 0);
+        }
+        100% {
+          transform: translate3d(-50%, 0, 0);
+        }
+      }
+      .software-marquee-wrapper {
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+        mask-image: linear-gradient(to right, transparent, black 6%, black 94%, transparent);
+      }
+      .software-marquee-track {
+        display: flex;
+        width: max-content;
+        animation: software-marquee 30s linear infinite;
+        will-change: transform;
+      }
+      .software-marquee-wrapper:hover .software-marquee-track {
+        animation-play-state: paused;
+      }
+
+      /* Interactive Section Text & Element Reveal Choreography */
+      .anim-ready .reveal-el {
+        opacity: 0;
+        transition:
+          opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+          transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+        transition-delay: 0ms;
+        will-change: opacity, transform;
+      }
+      .anim-ready .reveal-up {
+        transform: translate3d(0, 28px, 0);
+      }
+      .anim-ready .reveal-left {
+        transform: translate3d(-32px, 0, 0);
+      }
+      .anim-ready .reveal-right {
+        transform: translate3d(32px, 0, 0);
+      }
+      .anim-ready .reveal-fade {
+        transform: translate3d(0, 14px, 0) scale(0.985);
+      }
+      .anim-ready .reveal-el.is-visible {
+        opacity: 1;
+        transform: translate3d(0, 0, 0) scale(1);
+        transition:
+          opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1),
+          transform 1.3s cubic-bezier(0.16, 1, 0.3, 1);
+        transition-delay: calc(var(--reveal-delay, 0ms) * 1.7);
+      }
+
+      /* Timeline Vertical Spine Draw */
+      .anim-ready .timeline-spine {
+        transform: scaleY(0);
+        transform-origin: top center;
+        transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .anim-ready .timeline-spine.is-visible {
+        transform: scaleY(1);
+        transition: transform 1.65s cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      /* Subtle Interactive Heading Gradient Shimmer */
+      @keyframes aurora-text-shift {
+        0%,
+        100% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+      }
+      .aurora-heading-shimmer {
+        background-size: 200% auto;
+        animation: aurora-text-shift 9s ease-in-out infinite;
+      }
+
+      /* Interactive Nav Link Underline */
+      .nav-link {
+        position: relative;
+      }
+      .nav-link::after {
+        content: '';
+        position: absolute;
+        left: 0.25rem;
+        right: 0.25rem;
+        bottom: -2px;
+        height: 1.5px;
+        background: linear-gradient(90deg, #38bdf8, #818cf8);
+        transform: scaleX(0);
+        transform-origin: left center;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      .nav-link:hover::after,
+      .nav-link.is-active::after {
+        transform: scaleX(1);
+      }
+      .nav-link.is-active {
+        color: #7dd3fc;
+      }
+
+      /* Modal Entrance Transition */
+      @keyframes modal-panel-in {
+        from {
+          opacity: 0;
+          transform: translate3d(0, 14px, 0) scale(0.975);
+        }
+        to {
+          opacity: 1;
+          transform: translate3d(0, 0, 0) scale(1);
+        }
+      }
+      #project-modal:not(.hidden) .modal-panel {
+        animation: modal-panel-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+
+      /* Luminous Aurora Glow & Frosted Glass Utilities */
+      .btn-aurora-glow {
+        box-shadow:
+          0 0 24px -4px rgba(56, 189, 248, 0.42),
+          0 10px 24px -10px rgba(99, 102, 241, 0.45);
+      }
+      .btn-aurora-glow:hover {
+        box-shadow:
+          0 0 34px -2px rgba(56, 189, 248, 0.65),
+          0 14px 28px -8px rgba(99, 102, 241, 0.55);
+      }
+      .edu-card-glow:hover {
+        box-shadow:
+          0 20px 46px -16px rgba(99, 102, 241, 0.34),
+          0 0 28px -12px rgba(56, 189, 248, 0.24);
+      }
+      .exp-card-glow:hover {
+        box-shadow:
+          0 20px 46px -16px rgba(56, 189, 248, 0.32),
+          0 0 28px -12px rgba(45, 212, 191, 0.2);
+      }
+      .project-card-glow:hover {
+        box-shadow:
+          0 22px 52px -14px rgba(56, 189, 248, 0.32),
+          0 0 32px -10px rgba(99, 102, 241, 0.24);
+      }
+      .cert-card-glow:hover {
+        box-shadow:
+          0 20px 50px -14px rgba(99, 102, 241, 0.36),
+          0 0 30px -10px rgba(56, 189, 248, 0.24);
+      }
+      .diamond-glow {
+        box-shadow:
+          0 0 14px 1px rgba(56, 189, 248, 0.55),
+          0 0 26px 2px rgba(99, 102, 241, 0.3);
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .anim-ready .reveal-el,
+        .anim-ready .timeline-spine {
+          opacity: 1 !important;
+          transform: none !important;
+          transition: none !important;
+        }
+        .project-card-animate,
+        .aurora-heading-shimmer,
+        #project-modal:not(.hidden) .modal-panel {
+          animation: none !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body class="bg-canvas text-slate-200 selection:bg-sky-500/30 selection:text-sky-100">
+    <!-- Top Navigation Bar (Strict 3-Zone Contract) -->
+    <header
+      id="main-navbar"
+      class="fixed top-0 inset-x-0 z-40 transition-colors duration-200 border-b border-transparent"
+      style="background-color: transparent"
+    >
+      <div class="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+        <!-- Zone 1: Single-line Wordmark -->
+        <a
+          href="#topologi"
+          class="text-base font-semibold tracking-tight bg-gradient-to-r from-white via-sky-100 to-cyan-300 bg-clip-text text-transparent whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded"
+        >
+          Tito Rizki Purnomo
+        </a>
+
+        <!-- Zone 2: 5 Concise Single-Line Links -->
+        <nav
+          aria-label="Primary Navigation"
+          class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-200"
+        >
+          <a
+            href="#pengalaman"
+            data-nav-target="pengalaman"
+            class="nav-link hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded px-1 py-1"
+          >
+            Experience
+          </a>
+          <a
+            href="#proyek"
+            data-nav-target="proyek"
+            class="nav-link hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded px-1 py-1"
+          >
+            Projects
+          </a>
+          <a
+            href="#software"
+            data-nav-target="software"
+            class="nav-link hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded px-1 py-1"
+          >
+            Software
+          </a>
+          <a
+            href="#sertifikasi"
+            data-nav-target="sertifikasi"
+            class="nav-link hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded px-1 py-1"
+          >
+            Certifications
+          </a>
+          <a
+            href="#kontak"
+            data-nav-target="kontak"
+            class="nav-link hover:text-white transition-colors duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded px-1 py-1"
+          >
+            Contact
+          </a>
+        </nav>
+
+        <!-- Zone 3: 1 Primary Action -->
+        <div class="flex items-center gap-3 shrink-0">
+          <a
+            href="#kontak"
+            class="btn-aurora-glow px-4 py-2 text-xs font-semibold text-slate-950 bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 hover:brightness-110 rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+          >
+            Contact Me
+          </a>
+        </div>
+      </div>
+      <div
+        id="navbar-divider"
+        class="h-px w-full bg-gradient-to-r from-transparent via-sky-400/45 to-transparent opacity-0 transition-opacity duration-200"
+        aria-hidden="true"
+      ></div>
+    </header>
+
+    <main>
+      <!-- Fullscreen Hero Section with 3D Three.js Canvas Background -->
+      <section
+        id="topologi"
+        class="relative min-h-screen md:h-screen w-full flex flex-col justify-center overflow-hidden pt-16"
+      >
+        <!-- Isolated Three.js Canvas Mount -->
+        <div
+          id="network-canvas-container"
+          class="absolute inset-0 z-0"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Static Fallback Backdrop if WebGL is unavailable -->
+        <div
+          id="webgl-fallback"
+          class="hidden absolute inset-0 z-0 bg-gradient-to-br from-[#050814] via-[#0F1B3D] to-[#050814]"
+          aria-hidden="true"
+        ></div>
+
+        <!-- Measured Contrast Scrim & Subtle Aurora Mesh for Crisp Text Legibility -->
+        <div
+          class="absolute inset-0 z-10 pointer-events-none"
+          style="
+            background:
+              radial-gradient(circle at 72% 42%, rgba(56, 189, 248, 0.14) 0%, rgba(99, 102, 241, 0.08) 38%, transparent 68%),
+              linear-gradient(90deg, rgba(5, 8, 20, 0.92) 0%, rgba(5, 8, 20, 0.62) 44%, rgba(5, 8, 20, 0.12) 100%),
+              linear-gradient(180deg, rgba(5, 8, 20, 0.36) 0%, rgba(5, 8, 20, 0) 30%, rgba(5, 8, 20, 0.88) 100%);
+          "
+          aria-hidden="true"
+        ></div>
+
+        <!-- Hero Overlay Content (Balanced 2-Column Split over 3D Canvas) -->
+        <div class="relative z-20 flex-1 flex items-center">
+          <div class="max-w-7xl mx-auto w-full px-6 py-8 lg:py-0">
+            <div class="grid grid-cols-1 lg:grid-cols-12 items-center gap-10 lg:gap-12">
+              <!-- Left Column: Name, Role & CTA -->
+              <div class="lg:col-span-7">
+                <p
+                  class="reveal-el reveal-up font-mono text-xs tracking-wide bg-gradient-to-r from-sky-300 to-teal-300 bg-clip-text text-transparent mb-5 tabular-nums font-medium"
+                  style="--reveal-delay: 40ms"
+                  data-reveal-hero
+                >
+                  AS 64512 · Network Infrastructure &amp; NetDevOps
+                </p>
+
+                <h1
+                  class="reveal-el reveal-up aurora-heading-shimmer text-4xl sm:text-5xl lg:text-6xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-200 to-cyan-300 bg-clip-text text-transparent leading-[1.08] text-balance"
+                  style="--reveal-delay: 130ms"
+                  data-reveal-hero
+                >
+                  Tito Rizki Purnomo
+                </h1>
+
+                <p
+                  class="reveal-el reveal-up mt-4 text-xl sm:text-2xl font-medium text-slate-200 tracking-tight"
+                  style="--reveal-delay: 220ms"
+                  data-reveal-hero
+                >
+                  Senior Network Engineer &amp; Infrastructure Architect
+                </p>
+
+                <p
+                  class="reveal-el reveal-up mt-6 text-base text-slate-300/90 leading-relaxed max-w-xl"
+                  style="--reveal-delay: 310ms"
+                  data-reveal-hero
+                >
+                  Designing and operating high-speed network backbones built on BGP, MPLS, and
+                  EVPN-VXLAN with carrier-grade reliability and programmable infrastructure
+                  automation.
+                </p>
+
+                <div
+                  class="reveal-el reveal-up mt-9 flex flex-wrap items-center gap-4"
+                  style="--reveal-delay: 400ms"
+                  data-reveal-hero
+                >
+                  <a
+                    href="#proyek"
+                    class="btn-aurora-glow px-6 py-3 text-sm font-semibold text-slate-950 bg-gradient-to-r from-sky-400 via-cyan-300 to-indigo-400 hover:brightness-110 hover:-translate-y-0.5 rounded-lg transition-all duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 focus-visible:ring-offset-2 focus-visible:ring-offset-canvas"
+                  >
+                    Explore Architecture Projects
+                  </a>
+                  <a
+                    href="#software"
+                    class="px-6 py-3 text-sm font-medium text-slate-100 border border-sky-400/35 hover:border-sky-300/70 hover:text-white hover:-translate-y-0.5 hover:shadow-[0_0_26px_-6px_rgba(56,189,248,0.4)] rounded-lg backdrop-blur-md transition-all duration-200 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400"
+                    style="background: linear-gradient(135deg, rgba(16, 26, 54, 0.78), rgba(10, 17, 36, 0.85))"
+                  >
+                    Software &amp; Ecosystem
+                  </a>
+                </div>
+              </div>
+
+              <!-- Right Column: Frame-Free Transparent Cutout Portrait Directly Blended with 3D Canvas -->
+              <div
+                class="reveal-el reveal-fade hidden lg:flex lg:col-span-5 justify-end"
+                style="--reveal-delay: 240ms"
+                data-reveal-hero
+              >
+                <div class="relative w-full max-w-[290px] sm:max-w-[340px] lg:max-w-[420px] flex items-end justify-center">
+                  <!-- Soft ambient aurora rim behind silhouette -->
+                  <div
+                    class="absolute inset-x-2 top-6 bottom-6 rounded-full bg-gradient-to-tr from-sky-500/20 via-indigo-500/15 to-cyan-400/20 blur-3xl pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute inset-x-4 top-8 bottom-4 rounded-full pointer-events-none"
+                    style="background: radial-gradient(circle at 50% 42%, rgba(56, 189, 248, 0.24) 0%, rgba(99, 102, 241, 0.14) 42%, transparent 72%)"
+                    aria-hidden="true"
+                  ></div>
+
+                  <img
+                    src="/src/assets/images/titorizki.webp"
+                    alt="Tito Rizki Purnomo, Network Engineer & Infrastructure Architect"
+                    referrerpolicy="no-referrer"
+                    onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                    class="relative z-10 w-auto max-w-full max-h-[42vh] md:max-h-[46vh] lg:max-h-[76vh] h-auto object-contain select-none pointer-events-none"
+                    style="
+                      filter: drop-shadow(0 18px 36px rgba(5, 8, 20, 0.8));
+                      -webkit-mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+                      mask-image: linear-gradient(to bottom, black 76%, transparent 100%);
+                    "
+                  />
+                  <div class="hidden relative z-10 w-full aspect-[3/4] flex items-center justify-center p-6 text-center">
+                    <span class="text-sm font-medium text-slate-300">Tito Rizki Purnomo</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Section 2: Education (Left) & Work Experience (Right) -->
+      <section
+        id="pengalaman"
+        class="relative border-t border-slate-800/80 overflow-x-clip"
+        style="
+          background:
+            radial-gradient(ellipse at 15% 0%, rgba(99, 102, 241, 0.14) 0%, transparent 52%),
+            radial-gradient(ellipse at 85% 65%, rgba(56, 189, 248, 0.09) 0%, transparent 50%),
+            linear-gradient(180deg, #080E20 0%, #050814 100%);
+        "
+      >
+        <div
+          class="pointer-events-none absolute -top-20 -left-24 w-96 h-96 rounded-full bg-indigo-500/12 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div
+          class="pointer-events-none absolute bottom-10 -right-24 w-96 h-96 rounded-full bg-sky-500/10 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 lg:py-24">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-2xl">
+              <p
+                class="reveal-el reveal-up text-xs font-medium text-sky-400 tracking-wide mb-2"
+                style="--reveal-delay: 0ms"
+              >
+                Background &amp; Track Record
+              </p>
+              <h2
+                class="reveal-el reveal-up aurora-heading-shimmer text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-transparent text-balance"
+                style="--reveal-delay: 80ms"
+              >
+                Education &amp; Work Experience
+              </h2>
+              <p
+                class="reveal-el reveal-up mt-3 text-base text-slate-400 leading-relaxed"
+                style="--reveal-delay: 160ms"
+              >
+                A strong foundation in computer networking paired with hands-on professional experience designing and operating multi-vendor infrastructure.
+              </p>
+            </div>
+            <p
+              class="reveal-el reveal-up font-mono text-xs text-slate-400 tabular-nums whitespace-nowrap"
+              style="--reveal-delay: 200ms"
+            >
+              <span class="text-sky-300 font-medium">2+ Years Experience</span>
+              <span aria-hidden="true" class="mx-2 text-slate-600">·</span>
+              <span>Network &amp; Infrastructure</span>
+            </p>
+          </div>
+
+          <div class="relative mt-12">
+            <!-- Center Vertical Straight Timeline Spine (Desktop Divider) -->
+            <div
+              class="hidden md:block absolute left-1/2 top-0 bottom-0 -translate-x-1/2 w-px"
+              aria-hidden="true"
+            >
+              <div class="timeline-spine absolute inset-0 w-[3px] -left-px blur-[3px] opacity-75 bg-gradient-to-b from-sky-400 via-indigo-400/70 to-transparent"></div>
+              <div class="timeline-spine relative w-full h-full bg-gradient-to-b from-sky-400/85 via-indigo-400/50 to-transparent"></div>
+            </div>
+
+            <div class="flex flex-col gap-6 md:grid md:grid-cols-2 md:gap-x-0 md:gap-y-8 md:items-stretch">
+              <!-- Education Header -->
+              <div
+                class="order-5 md:order-none md:col-start-1 md:row-start-1 md:pr-12 pl-10 md:pl-0 md:text-right mt-8 md:mt-0 reveal-el reveal-left"
+                style="--reveal-delay: 40ms"
+              >
+                <p class="font-mono text-xs text-indigo-300 tracking-wide mb-1">
+                  Academic Background
+                </p>
+                <h3 class="text-xl font-bold text-slate-100">
+                  Education
+                </h3>
+              </div>
+
+              <!-- Work Experience Header -->
+              <div
+                class="order-1 md:order-none md:col-start-2 md:row-start-1 md:pl-12 pl-10 reveal-el reveal-right"
+                style="--reveal-delay: 40ms"
+              >
+                <p class="font-mono text-xs text-sky-400 tracking-wide mb-1">
+                  Career History
+                </p>
+                <h3 class="text-xl font-bold text-slate-100">
+                  Work Experience
+                </h3>
+              </div>
+
+              <!-- Row 1 Left: Education 1 (owns single desktop center diamond for Row 1) -->
+              <div class="order-6 md:order-none md:col-start-1 md:row-start-2 relative pl-10 md:pl-0 md:pr-12">
+                <div
+                  class="md:hidden absolute left-3 top-8 -bottom-6 w-px bg-indigo-400/45"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="absolute left-3 md:left-auto md:right-0 top-8 -translate-x-1/2 md:translate-x-1/2 w-3 h-3 z-10"
+                  aria-hidden="true"
+                >
+                  <span class="reveal-el reveal-fade block w-full h-full" style="--reveal-delay: 60ms">
+                    <span class="diamond-glow block w-full h-full rotate-45 bg-gradient-to-br from-indigo-400 to-sky-400 ring-4 ring-[#060B18]"></span>
+                  </span>
+                </div>
+                <div
+                  class="hidden md:block absolute right-0 top-[2.375rem] w-12 h-px bg-gradient-to-r from-indigo-400/20 to-indigo-400/75 shadow-[0_0_8px_rgba(129,140,248,0.4)]"
+                  aria-hidden="true"
+                ></div>
+
+                <article
+                  class="reveal-el reveal-left edu-card-glow group relative h-full flex flex-col rounded-2xl border border-slate-800/80 hover:border-indigo-400/55 hover:-translate-y-1 backdrop-blur-md transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.85) 0%, rgba(7, 12, 27, 0.92) 100%); --reveal-delay: 80ms"
+                >
+                  <div
+                    class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-indigo-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-indigo-400/60 via-sky-400/30 to-transparent"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums mb-3">
+                    <span class="text-sky-300">2020 – 2024</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
+                    <span class="text-indigo-300 font-medium">4 Years</span>
+                  </div>
+
+                  <h4 class="text-lg sm:text-xl font-semibold text-slate-50 group-hover:text-indigo-300 transition-colors duration-200">
+                    B.E. in Informatics Engineering
+                  </h4>
+                  <p class="mt-1 text-sm font-medium text-slate-300">
+                    Universitas Muhammadiyah Magelang · Magelang
+                  </p>
+                  <p class="mt-3.5 text-sm text-slate-400 leading-relaxed mb-5">
+                    Focused on web-based software engineering, application development, and captive portal / login page integration within MikroTik network environments.
+                  </p>
+                  <div class="pt-4 mt-auto border-t border-slate-800/70">
+                    <p class="font-mono text-xs text-slate-500 group-hover:text-slate-400 transition-colors duration-200">
+                      Web Software Engineering · MikroTik Captive Portal · System Integration
+                    </p>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Row 1 Right: Experience 1 -->
+              <div class="order-2 md:order-none md:col-start-2 md:row-start-2 relative pl-10 md:pl-12">
+                <div
+                  class="md:hidden absolute left-3 top-8 -bottom-6 w-px bg-sky-400/45"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="md:hidden absolute left-3 top-8 -translate-x-1/2 w-3 h-3 z-10"
+                  aria-hidden="true"
+                >
+                  <span class="reveal-el reveal-fade block w-full h-full" style="--reveal-delay: 60ms">
+                    <span class="diamond-glow block w-full h-full rotate-45 bg-gradient-to-br from-sky-400 to-indigo-400 ring-4 ring-[#060B18]"></span>
+                  </span>
+                </div>
+                <div
+                  class="hidden md:block absolute left-0 top-[2.375rem] w-12 h-px bg-gradient-to-l from-sky-400/20 to-sky-400/75 shadow-[0_0_8px_rgba(56,189,248,0.4)]"
+                  aria-hidden="true"
+                ></div>
+
+                <article
+                  class="reveal-el reveal-right exp-card-glow group relative h-full flex flex-col rounded-2xl border border-slate-800/80 hover:border-sky-400/55 hover:-translate-y-1 backdrop-blur-md transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.85) 0%, rgba(7, 12, 27, 0.92) 100%); --reveal-delay: 80ms"
+                >
+                  <div
+                    class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-sky-500/12 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-sky-400/60 via-cyan-300/30 to-transparent"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums mb-3">
+                    <span class="text-sky-300">Jan 2025 – Now</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
+                    <span class="text-teal-300 font-medium">1 Year 11 Months</span>
+                  </div>
+
+                  <h4 class="text-lg sm:text-xl font-semibold text-slate-50 group-hover:text-sky-300 transition-colors duration-200">
+                    Engineer On Site
+                  </h4>
+                  <p class="mt-1 text-sm font-medium text-slate-300">
+                    PT Milenial Inti Telekomunikasi · Jakarta
+                  </p>
+                  <p class="mt-3.5 text-sm text-slate-400 leading-relaxed mb-5">
+                    <i>Assigned on-site across Novotel Solo, Ibis Styles Solo, and The Royal Surakarta Heritage, responsible for continuous network monitoring, fault troubleshooting, and deploying infrastructure in new area.</i>
+                  </p>
+                  <div class="pt-4 mt-auto border-t border-slate-800/70">
+                    <p class="font-mono text-xs text-slate-500 group-hover:text-slate-400 transition-colors duration-200">
+                      Ruijie · EnGenius · Unifi · Aruba · MikroTik RouterOS
+                    </p>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Row 2 Left: Education 2 (owns single desktop center diamond for Row 2) -->
+              <div class="order-7 md:order-none md:col-start-1 md:row-start-3 relative pl-10 md:pl-0 md:pr-12">
+                <div
+                  class="md:hidden absolute left-3 top-0 -bottom-6 w-px bg-indigo-400/40"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="absolute left-3 md:left-auto md:right-0 top-8 -translate-x-1/2 md:translate-x-1/2 w-3 h-3 z-10"
+                  aria-hidden="true"
+                >
+                  <span class="reveal-el reveal-fade block w-full h-full" style="--reveal-delay: 60ms">
+                    <span class="diamond-glow block w-full h-full rotate-45 bg-gradient-to-br from-sky-400 to-cyan-400 ring-4 ring-[#060B18]"></span>
+                  </span>
+                </div>
+                <div
+                  class="hidden md:block absolute right-0 top-[2.375rem] w-12 h-px bg-gradient-to-r from-sky-400/20 to-sky-400/75 shadow-[0_0_8px_rgba(56,189,248,0.4)]"
+                  aria-hidden="true"
+                ></div>
+
+                <article
+                  class="reveal-el reveal-left edu-card-glow group relative h-full flex flex-col rounded-2xl border border-slate-800/80 hover:border-sky-400/55 hover:-translate-y-1 backdrop-blur-md transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.85) 0%, rgba(7, 12, 27, 0.92) 100%); --reveal-delay: 140ms"
+                >
+                  <div
+                    class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-cyan-500/10 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-sky-400/55 via-cyan-300/25 to-transparent"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums mb-3">
+                    <span class="text-sky-300">2017 – 2020</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
+                    <span class="text-slate-300 font-medium">3 Years</span>
+                  </div>
+
+                  <h4 class="text-lg sm:text-xl font-semibold text-slate-50 group-hover:text-sky-300 transition-colors duration-200">
+                    Computer &amp; Network Engineering (TKJ)
+                  </h4>
+                  <p class="mt-1 text-sm font-medium text-slate-300">
+                    SMK Ma'arif Kota Mungkid · Magelang
+                  </p>
+                  <p class="mt-3.5 text-sm text-slate-400 leading-relaxed mb-5">
+                    Trained in routing and network router configuration, core network setup, and Linux web server administration.
+                  </p>
+                  <div class="pt-4 mt-auto border-t border-slate-800/70">
+                    <p class="font-mono text-xs text-slate-500 group-hover:text-slate-400 transition-colors duration-200">
+                      Network Routing · Router Configuration · Linux Web Server
+                    </p>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Row 2 Right: Experience 2 -->
+              <div class="order-3 md:order-none md:col-start-2 md:row-start-3 relative pl-10 md:pl-12">
+                <div
+                  class="md:hidden absolute left-3 top-0 -bottom-6 w-px bg-sky-400/40"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="md:hidden absolute left-3 top-8 -translate-x-1/2 w-3 h-3 z-10"
+                  aria-hidden="true"
+                >
+                  <span class="reveal-el reveal-fade block w-full h-full" style="--reveal-delay: 60ms">
+                    <span class="diamond-glow block w-full h-full rotate-45 bg-gradient-to-br from-indigo-400 to-sky-400 ring-4 ring-[#060B18]"></span>
+                  </span>
+                </div>
+                <div
+                  class="hidden md:block absolute left-0 top-[2.375rem] w-12 h-px bg-gradient-to-l from-indigo-400/20 to-indigo-400/75 shadow-[0_0_8px_rgba(129,140,248,0.4)]"
+                  aria-hidden="true"
+                ></div>
+
+                <article
+                  class="reveal-el reveal-right exp-card-glow group relative h-full flex flex-col rounded-2xl border border-slate-800/80 hover:border-sky-400/55 hover:-translate-y-1 backdrop-blur-md transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.85) 0%, rgba(7, 12, 27, 0.92) 100%); --reveal-delay: 140ms"
+                >
+                  <div
+                    class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-indigo-500/12 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-indigo-400/55 via-sky-400/25 to-transparent"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums mb-3">
+                    <span class="text-sky-300">Mei 2023 – Jul 2023</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
+                    <span class="text-slate-300 font-medium">3 Months</span>
+                  </div>
+
+                  <h4 class="text-lg sm:text-xl font-semibold text-slate-50 group-hover:text-sky-300 transition-colors duration-200">
+                    IT Network Support
+                  </h4>
+                  <p class="mt-1 text-sm font-medium text-slate-300">
+                    Badan Narkotika Nasional · Magelang
+                  </p>
+                  <p class="mt-3.5 text-sm text-slate-400 leading-relaxed mb-5">
+                    <i>Responsible for maintaining internet network performance, managing the local area network (LAN) for internal software access, and installing network hardware to expand coverage across all rooms.</i>
+                  </p>
+                  <div class="pt-4 mt-auto border-t border-slate-800/70">
+                    <p class="font-mono text-xs text-slate-500 group-hover:text-slate-400 transition-colors duration-200">
+                      TP Link
+                    </p>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Row 3 Left: Education 3 (owns single desktop center diamond for Row 3) -->
+              <div class="order-8 md:order-none md:col-start-1 md:row-start-4 relative pl-10 md:pl-0 md:pr-12">
+                <div
+                  class="md:hidden absolute left-3 top-0 bottom-0 w-px bg-gradient-to-b from-indigo-400/40 via-sky-400/30 to-transparent"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="absolute left-3 md:left-auto md:right-0 top-8 -translate-x-1/2 md:translate-x-1/2 w-3 h-3 z-10"
+                  aria-hidden="true"
+                >
+                  <span class="reveal-el reveal-fade block w-full h-full" style="--reveal-delay: 60ms">
+                    <span class="diamond-glow block w-full h-full rotate-45 bg-gradient-to-br from-cyan-400 to-teal-400 ring-4 ring-[#060B18]"></span>
+                  </span>
+                </div>
+                <div
+                  class="hidden md:block absolute right-0 top-[2.375rem] w-12 h-px bg-gradient-to-r from-cyan-400/20 to-cyan-400/75 shadow-[0_0_8px_rgba(45,212,191,0.4)]"
+                  aria-hidden="true"
+                ></div>
+
+                <article
+                  class="reveal-el reveal-left edu-card-glow group relative h-full flex flex-col rounded-2xl border border-slate-800/80 hover:border-cyan-400/55 hover:-translate-y-1 backdrop-blur-md transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.85) 0%, rgba(7, 12, 27, 0.92) 100%); --reveal-delay: 200ms"
+                >
+                  <div
+                    class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-teal-400/12 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-cyan-400/55 via-teal-400/25 to-transparent"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums mb-3">
+                    <span class="text-sky-300">2014 – 2017</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
+                    <span class="text-slate-300 font-medium">3 Years</span>
+                  </div>
+
+                  <h4 class="text-lg sm:text-xl font-semibold text-slate-50 group-hover:text-cyan-300 transition-colors duration-200">
+                    Junior High School
+                  </h4>
+                  <p class="mt-1 text-sm font-medium text-slate-300">
+                    SMP Negeri 1 Borobudur · Magelang
+                  </p>
+                  <p class="mt-3.5 text-sm text-slate-400 leading-relaxed mb-5">
+                    Built foundational academic habits, discipline, and personal character in an educational environment.
+                  </p>
+                  <div class="pt-4 mt-auto border-t border-slate-800/70">
+                    <p class="font-mono text-xs text-slate-500 group-hover:text-slate-400 transition-colors duration-200">
+                      Foundational Education · Character Building · Discipline
+                    </p>
+                  </div>
+                </article>
+              </div>
+
+              <!-- Row 3 Right: Experience 3 -->
+              <div class="order-4 md:order-none md:col-start-2 md:row-start-4 relative pl-10 md:pl-12">
+                <div
+                  class="md:hidden absolute left-3 top-0 bottom-0 w-px bg-gradient-to-b from-sky-400/40 via-teal-400/25 to-transparent"
+                  aria-hidden="true"
+                ></div>
+                <div
+                  class="md:hidden absolute left-3 top-8 -translate-x-1/2 w-3 h-3 z-10"
+                  aria-hidden="true"
+                >
+                  <span class="reveal-el reveal-fade block w-full h-full" style="--reveal-delay: 60ms">
+                    <span class="diamond-glow block w-full h-full rotate-45 bg-gradient-to-br from-cyan-400 to-teal-400 ring-4 ring-[#060B18]"></span>
+                  </span>
+                </div>
+                <div
+                  class="hidden md:block absolute left-0 top-[2.375rem] w-12 h-px bg-gradient-to-l from-cyan-400/20 to-cyan-400/75 shadow-[0_0_8px_rgba(45,212,191,0.4)]"
+                  aria-hidden="true"
+                ></div>
+
+                <article
+                  class="reveal-el reveal-right exp-card-glow group relative h-full flex flex-col rounded-2xl border border-slate-800/80 hover:border-cyan-400/55 hover:-translate-y-1 backdrop-blur-md transition-all duration-300 p-6 sm:p-7 overflow-hidden"
+                  style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.85) 0%, rgba(7, 12, 27, 0.92) 100%); --reveal-delay: 200ms"
+                >
+                  <div
+                    class="absolute -top-12 -right-12 w-36 h-36 rounded-full bg-teal-400/12 blur-2xl opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none"
+                    aria-hidden="true"
+                  ></div>
+                  <div
+                    class="absolute top-0 inset-x-0 h-px bg-gradient-to-r from-cyan-400/55 via-teal-400/25 to-transparent"
+                    aria-hidden="true"
+                  ></div>
+                  <div class="flex flex-wrap items-center gap-x-2 gap-y-1 font-mono text-xs tabular-nums mb-3">
+                    <span class="text-sky-300">Okt 2022 – Des 2022</span>
+                    <span aria-hidden="true" class="text-slate-600">·</span>
+                    <span class="text-slate-300 font-medium">3 Months</span>
+                  </div>
+
+                  <h4 class="text-lg sm:text-xl font-semibold text-slate-50 group-hover:text-sky-300 transition-colors duration-200">
+                    IT Crew
+                  </h4>
+                  <p class="mt-1 text-sm font-medium text-slate-300">
+                    Diskominfo Kabupaten Magelang · Magelang
+                  </p>
+                  <p class="mt-3.5 text-sm text-slate-400 leading-relaxed mb-5">
+                    <i>Collaborated with the Diskominfo Kabupaten Magelang team on a regional network mapping project across government agencies, conducting equipment inventory audits and documenting office floor plans alongside deployed network infrastructure.</i>
+                  </p>
+                  <div class="pt-4 mt-auto border-t border-slate-800/70">
+                    <p class="font-mono text-xs text-slate-500 group-hover:text-slate-400 transition-colors duration-200">
+                      TP Link · Unifi
+                    </p>
+                  </div>
+                </article>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Architecture Projects Section -->
+      <section
+        id="proyek"
+        class="relative border-t border-slate-800/80 overflow-x-clip"
+        style="
+          background:
+            radial-gradient(ellipse at 50% 0%, rgba(56, 189, 248, 0.13) 0%, rgba(99, 102, 241, 0.06) 38%, transparent 70%),
+            linear-gradient(180deg, #060B1A 0%, #050814 100%);
+        "
+      >
+        <div
+          class="pointer-events-none absolute top-16 left-1/2 -translate-x-1/2 w-[38rem] h-52 rounded-full bg-gradient-to-r from-sky-500/12 via-cyan-400/10 to-indigo-500/12 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 lg:py-24">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+              <p
+                class="reveal-el reveal-up text-xs font-medium text-sky-400 tracking-wide mb-2"
+                style="--reveal-delay: 0ms"
+              >
+                Implementation Portfolio
+              </p>
+              <h2
+                class="reveal-el reveal-up aurora-heading-shimmer text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-transparent text-balance"
+                style="--reveal-delay: 80ms"
+              >
+                Network Architecture Projects
+              </h2>
+            </div>
+            <p
+              class="reveal-el reveal-up text-xs font-mono text-slate-400 tabular-nums"
+              style="--reveal-delay: 140ms"
+            >
+            Last Project Update From <span class="text-sky-300 font-medium">Oct 2026  </span>
+            </p>
+          </div>
+
+          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <!-- Cards populated cleanly by JS so grid & detail modal share a single source of truth -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Software & Engineering Stack Section -->
+      <section
+        id="software"
+        class="relative border-t border-slate-800/80 overflow-x-clip"
+        style="
+          background:
+            radial-gradient(ellipse at 85% 15%, rgba(99, 102, 241, 0.13) 0%, transparent 55%),
+            radial-gradient(ellipse at 15% 85%, rgba(45, 212, 191, 0.08) 0%, transparent 50%),
+            linear-gradient(180deg, #060a18 0%, #050814 100%);
+        "
+      >
+        <div
+          class="pointer-events-none absolute bottom-6 left-1/2 -translate-x-1/2 w-[44rem] h-32 rounded-full bg-gradient-to-r from-indigo-500/12 via-sky-500/14 to-teal-400/12 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-14 lg:py-16">
+          <div class="max-w-2xl mb-8">
+            <p
+              class="reveal-el reveal-up text-xs font-medium text-sky-400 tracking-wide mb-2"
+              style="--reveal-delay: 0ms"
+            >
+              Platforms &amp; Ecosystem
+            </p>
+            <h2
+              class="reveal-el reveal-up aurora-heading-shimmer text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-cyan-300 bg-clip-text text-transparent text-balance"
+              style="--reveal-delay: 80ms"
+            >
+              Software &amp; Platforms Used
+            </h2>
+            <p
+              class="reveal-el reveal-up mt-3 text-base text-slate-400 leading-relaxed"
+              style="--reveal-delay: 160ms"
+            >
+              Network management platforms, routers, switching stacks, and cloud infrastructure tools used daily in production operations.
+            </p>
+          </div>
+
+          <div
+            class="reveal-el reveal-fade software-marquee-wrapper w-full"
+            style="--reveal-delay: 200ms"
+            aria-label="Network software and platforms list"
+          >
+            <div id="software-grid" class="software-marquee-track py-2">
+              <!-- Populated cleanly via JS -->
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Certifications Section -->
+      <section
+        id="sertifikasi"
+        class="relative border-t border-slate-800/80 overflow-x-clip"
+        style="
+          background:
+            radial-gradient(ellipse at 20% 20%, rgba(99, 102, 241, 0.12) 0%, transparent 52%),
+            radial-gradient(ellipse at 82% 78%, rgba(56, 189, 248, 0.1) 0%, transparent 50%),
+            linear-gradient(180deg, #091022 0%, #070c1a 100%);
+        "
+      >
+        <div
+          class="pointer-events-none absolute top-24 right-10 w-80 h-80 rounded-full bg-indigo-500/12 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 lg:py-24">
+          <div class="max-w-2xl mb-10">
+            <p
+              class="reveal-el reveal-up text-xs font-medium text-sky-400 tracking-wide mb-2"
+              style="--reveal-delay: 0ms"
+            >
+              Professional Credentials
+            </p>
+            <h2
+              class="reveal-el reveal-up aurora-heading-shimmer text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-indigo-300 bg-clip-text text-transparent text-balance"
+              style="--reveal-delay: 80ms"
+            >
+              Official Certifications &amp; Licenses
+            </h2>
+            <p
+              class="reveal-el reveal-up mt-3 text-base text-slate-400 leading-relaxed"
+              style="--reveal-delay: 160ms"
+            >
+              Industry-recognized certifications in backbone routing, enterprise switching, managed wireless, and cloud network connectivity.
+            </p>
+          </div>
+
+          <div
+            id="certifications-grid"
+            class="grid grid-cols-1 md:grid-cols-3 gap-6"
+            aria-label="Professional network certifications list"
+          >
+            <!-- Populated cleanly via JS -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Contact Section -->
+      <section
+        id="kontak"
+        class="relative border-t border-slate-800/80 overflow-x-clip"
+        style="
+          background:
+            radial-gradient(ellipse at 18% 55%, rgba(56, 189, 248, 0.12) 0%, transparent 52%),
+            radial-gradient(ellipse at 85% 40%, rgba(45, 212, 191, 0.08) 0%, transparent 48%),
+            linear-gradient(180deg, #060B18 0%, #050814 100%);
+        "
+      >
+        <div
+          class="pointer-events-none absolute top-1/2 right-12 -translate-y-1/2 w-96 h-64 rounded-full bg-sky-500/10 blur-3xl"
+          aria-hidden="true"
+        ></div>
+        <div class="relative z-10 max-w-7xl mx-auto px-6 py-20 lg:py-24 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+          <div class="lg:col-span-6">
+            <p
+              class="reveal-el reveal-up text-xs font-medium text-sky-400 tracking-wide mb-2"
+              style="--reveal-delay: 0ms"
+            >
+              Contact &amp; Information
+            </p>
+            <h2
+              class="reveal-el reveal-up aurora-heading-shimmer text-2xl sm:text-3xl font-bold tracking-tight bg-gradient-to-r from-white via-sky-100 to-sky-300 bg-clip-text text-transparent text-balance"
+              style="--reveal-delay: 80ms"
+            >
+              Contact Information &amp; Availability
+            </h2>
+            <p
+              class="reveal-el reveal-up mt-4 text-sm sm:text-base text-slate-400 leading-relaxed max-w-xl"
+              style="--reveal-delay: 160ms"
+            >
+              Currently working full-time onsite overseeing production network operations and architecture. For professional correspondence or technical inquiries, please reach out directly using the details below.
+            </p>
+          </div>
+
+          <div class="lg:col-span-6">
+            <div
+              class="reveal-el reveal-right rounded-2xl p-px bg-gradient-to-br from-sky-400/30 via-indigo-500/18 to-teal-400/25 shadow-[0_20px_50px_-16px_rgba(56,189,248,0.2)]"
+              style="--reveal-delay: 120ms"
+            >
+              <dl
+                class="rounded-[15px] p-6 sm:p-7 space-y-4 text-sm text-slate-300 backdrop-blur-md"
+                style="background: linear-gradient(165deg, rgba(14, 24, 50, 0.82) 0%, rgba(7, 12, 27, 0.92) 100%)"
+              >
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4">
+                  <dt class="text-slate-400 sm:w-32 shrink-0">Work Status</dt>
+                  <dd class="text-teal-300 font-medium">
+                    Full-Time Onsite
+                  </dd>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 pt-3 border-t border-slate-800/70">
+                  <dt class="text-slate-400 sm:w-32 shrink-0">Onsite Location</dt>
+                  <dd class="text-slate-200">Surakarta, Jawa Tengah</dd>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 pt-3 border-t border-slate-800/70">
+                  <dt class="text-slate-400 sm:w-32 shrink-0">Email</dt>
+                  <dd class="flex flex-wrap items-center gap-3">
+                    <a
+                      href="mailto:titorizky@milenetwork.co.id"
+                      class="font-mono text-sky-400 hover:text-sky-300 transition-colors"
+                    >
+                      titorizky@milenetwork.co.id
+                    </a>
+                  </dd>
+                </div>
+                <div class="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-4 pt-3 border-t border-slate-800/70">
+                 <dt class="text-slate-400 sm:w-32 shrink-0">LinkedIn</dt>
+                  <dd>
+                    <a
+                      href="https://www.linkedin.com/in/titorizki"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="font-mono text-slate-200 hover:text-sky-300 transition-colors tabular-nums"
+                    >
+                      Tito Rizki Purnomo
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Quiet Clean Footer -->
+    <footer class="relative border-t border-slate-800/80 bg-canvas">
+      <div
+        class="h-px w-full bg-gradient-to-r from-transparent via-sky-400/35 to-transparent"
+        aria-hidden="true"
+      ></div>
+      <div
+        class="reveal-el reveal-fade max-w-7xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500"
+      >
+        <p>© 2026 Tito Rizki Purnomo </p>
+        <div class="flex items-center gap-6">
+          <a href="#topologi" class="hover:text-slate-300 transition-colors">Top</a>
+          <a href="#pengalaman" class="hover:text-slate-300 transition-colors">Experience</a>
+          <a href="#proyek" class="hover:text-slate-300 transition-colors">Projects</a>
+          <a href="#software" class="hover:text-slate-300 transition-colors">Software</a>
+          <a href="#sertifikasi" class="hover:text-slate-300 transition-colors">Certifications</a>
+          <a href="#kontak" class="hover:text-slate-300 transition-colors">Contact</a>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Project Detail Modal -->
+    <div
+      id="project-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto backdrop-blur-md"
+      style="background-color: rgba(3, 6, 12, 0.78)"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-title"
+    >
+      <div
+        class="modal-panel w-full max-w-2xl rounded-2xl p-px bg-gradient-to-br from-sky-400/40 via-indigo-500/25 to-cyan-400/30 shadow-[0_25px_80px_-15px_rgba(56,189,248,0.32)] my-auto"
+      >
+        <div class="rounded-[15px] bg-surface overflow-hidden">
+        <div class="relative aspect-video w-full bg-panel overflow-hidden border-b border-slate-800">
+          <img
+            id="modal-image"
+            src=""
+            alt=""
+            referrerpolicy="no-referrer"
+            class="w-full h-full object-cover"
+          />
+          <div
+            id="modal-image-fallback"
+            class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-panel to-slate-950 flex items-center justify-center p-6 text-center"
+          >
+            <span id="modal-fallback-title" class="text-sm font-medium text-slate-400"></span>
+          </div>
+          <button
+            type="button"
+            id="modal-close-btn"
+            aria-label="Close project details"
+            class="absolute top-4 right-4 w-10 h-10 flex items-center justify-center rounded-lg border border-slate-700/80 text-slate-200 hover:text-white hover:border-slate-500 transition-colors"
+            style="background-color: rgba(6, 10, 18, 0.85)"
+          >
+            ✕
+          </button>
+        </div>
+
+        <div class="p-6 sm:p-8">
+          <p id="modal-meta" class="font-mono text-xs text-sky-400 mb-1.5"></p>
+          <h3 id="modal-title" class="text-xl sm:text-2xl font-bold text-slate-50"></h3>
+
+          <p id="modal-summary" class="mt-4 text-sm sm:text-base text-slate-300 leading-relaxed"></p>
+
+          <div class="mt-6 pt-5 border-t border-slate-800 grid grid-cols-1 sm:grid-cols-2 gap-5">
+            <div>
+              <p class="text-xs font-medium text-slate-400 mb-1.5">Architecture &amp; Protocols</p>
+              <p id="modal-stack" class="font-mono text-xs text-slate-200 leading-relaxed"></p>
+            </div>
+            <div>
+              <p class="text-xs font-medium text-slate-400 mb-1.5">Measured Impact</p>
+              <p id="modal-impact" class="text-sm font-medium text-sky-300 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single-File Application Script: Three.js 3D Network Topology + Interactive Portfolio -->
+    <script>
+      // -----------------------------------------------------------------------
+      // 1. Portfolio Data & Interactive UI Handlers
+      // -----------------------------------------------------------------------
+      const PROJECTS = [
+          {
+            id: 'multi-vendor-ap-monitoring',
+            categoryLabel: 'Wireless Infrastructure',
+            year: '2026',
+            title: 'Multi-Vendor Enterprise Access Point Management & Monitoring',
+            image: '/src/assets/images/project1.webp',
+            imageAlt: 'Centralized dashboard monitoring over 220 active UniFi, Ruijie, and EnGenius access points',
+            shortDesc: 'Centralized management and real-time monitoring for 220+ active multi-vendor access points.',
+            summary:
+              'Deployed and maintained a unified wireless monitoring and management infrastructure overseeing more than 220 active access points across UniFi, Ruijie, and EnGenius controllers to ensure seamless property-wide Wi-Fi coverage.',
+            stack: 'UniFi · Ruijie Cloud · EnGenius · Network Monitoring',
+            impact: 'Sustained 99.9% wireless uptime and rapid fault detection across 220+ active APs.',
+          },
+          {
+            id: 'accor-guest-wifi-portal',
+            categoryLabel: 'Hospitality Network',
+            year: '2025',
+            title: 'ALL Accor Guest Wi-Fi & Captive Portal Implementation',
+            image: '/src/assets/images/project2.webp',
+            imageAlt: 'ALL Accor branded guest Wi-Fi captive portal login screens for Novotel, Handwritten Collection, and ibis Styles',
+            shortDesc: 'Enterprise guest Wi-Fi authentication and loyalty captive portal rollout for Accor hotel properties.',
+            summary:
+              'Engineered and implemented the ALL Accor guest network Wi-Fi infrastructure and captive portal authentication across multiple hospitality properties, including Novotel Solo, The Royal Surakarta Heritage, and ibis Styles Solo.',
+            stack: 'Captive Portal · Guest Wi-Fi · RADIUS · Hospitality IT',
+            impact: 'Seamless guest onboarding with integrated ALL loyalty authentication and high-speed bandwidth management.',
+          },
+          {
+            id: 'mikrotik-core-routing',
+            categoryLabel: 'Core Routing & Switching',
+            year: '2025',
+            title: 'Multi-Property MikroTik Core Router Infrastructure',
+            image: '/src/assets/images/project3.webp',
+            imageAlt: 'MikroTik Winbox interface displaying VLAN segmentation, bridges, and dual-WAN routing on CCR2004',
+            shortDesc: 'Centralized management of 8 MikroTik CCR server routers supporting multi-property operations.',
+            summary:
+              'Architected, configured, and managed 8 MikroTik Cloud Core Routers (CCR) handling VLAN segmentation, bridge interfaces, dual-ISP failover, and traffic shaping for corporate, guest, and CCTV networks.',
+            stack: 'MikroTik RouterOS · CCR2004 · VLAN · Dual-WAN Failover',
+            impact: 'Zero-downtime multi-WAN redundancy and isolated traffic segmentation across 8 core server routers.',
+          },
+        ];
+
+      const SOFTWARE_STACK = [
+        {
+          name: 'Ruijie',
+          subtitle: 'Ruijie Cloud & RG-OS',
+          image: '/src/assets/images/ruijie.webp',
+          imageAlt: 'Perangkat managed switch dan gateway Ruijie pada studio gelap',
+        },
+        {
+          name: 'EnGenius',
+          subtitle: 'EnGenius Cloud & Managed Wi-Fi',
+          image: '/src/assets/images/engenius.webp',
+          imageAlt: 'Access point wireless enterprise dan PoE switch EnGenius',
+        },
+        {
+          name: 'UniFi',
+          subtitle: 'UniFi Network Controller & Gateway',
+          image: '/src/assets/images/unifi.webp',
+          imageAlt: 'Konsol rackmount SDN Network Gateway UniFi dengan patch fiber optik',
+        },
+        {
+          name: 'Aruba',
+          subtitle: 'Aruba Central & AOS-CX Switching',
+          image: '/src/assets/images/aruba.webp',
+          imageAlt: 'Switch core campus Aruba dengan port transceiver fiber optik SFP+',
+        },
+        {
+          name: 'TP Link',
+          subtitle: 'TP Link Networking',
+          image: '/src/assets/images/tplink.webp',
+          imageAlt: 'Switch TP Link dengan port transceiver fiber optik SFP+',
+        },
+        {
+          name: 'Ubiquiti',
+          subtitle: 'Ubiquiti UniFi Networking',
+          image: '/src/assets/images/ubiquiti.webp',
+          imageAlt: 'Access point wireless enterprise Ubiquiti dengan port transceiver fiber optik SFP+',
+        },
+        {
+          name: 'MikroTik',
+          subtitle: 'RouterOS, WinBox & BGP Edge',
+          image: '/src/assets/images/mikrotik.webp',
+          imageAlt: 'Router MikroTik dengan port Gigabit dan SFP+ di meja kerja jaringan',
+        },
+        {
+          name: 'Oracle',
+          subtitle: 'Oracle Cloud Infrastructure & VirtualBox',
+          image: '/src/assets/images/oracle.webp',
+          imageAlt: 'Visualisasi arsitektur infrastruktur cloud dan jaringan virtual Oracle',
+        },
+        {
+          name: 'The Dude',
+          subtitle: 'The Dude Network Solutions',
+          image: '/src/assets/images/dude.webp',
+          imageAlt: 'Visualisasi arsitektur jaringan solusi The Dude dengan diagram topologi dan monitoring',
+        },
+      ];
+
+      const CERTIFICATIONS = [
+        {
+          name: 'BNSP Network Engineer',
+          subtitle: 'BNSP Certified Network Engineer',
+          image: '/src/assets/images/bnsp.webp',
+          imageAlt: 'Medali sertifikasi BNSP Network Engineer',
+        },
+        {
+          name: 'Bug Hunter Certified',
+          subtitle: 'Bug Hunter Certified Badge',
+          image: '/src/assets/images/bughunter.webp',
+          imageAlt: 'Bug Hunter Certified Badge',
+        },
+          {
+          name: 'Reach High Tier MLBB',
+          subtitle: 'Reach High Tier MLBB',
+          image: '/src/assets/images/mlbb.webp',
+          imageAlt: 'Reach High Tier Immortal MLBB',
+        },
+      ];
+
+      const projectsGrid = document.getElementById('projects-grid');
+      const softwareGrid = document.getElementById('software-grid');
+      const certificationsGrid = document.getElementById('certifications-grid');
+      const modal = document.getElementById('project-modal');
+      const modalImage = document.getElementById('modal-image');
+      const modalImageFallback = document.getElementById('modal-image-fallback');
+      const modalFallbackTitle = document.getElementById('modal-fallback-title');
+      const modalTitle = document.getElementById('modal-title');
+      const modalMeta = document.getElementById('modal-meta');
+      const modalSummary = document.getElementById('modal-summary');
+      const modalStack = document.getElementById('modal-stack');
+      const modalImpact = document.getElementById('modal-impact');
+      const modalCloseBtn = document.getElementById('modal-close-btn');
+
+      let revealObserver = null;
+
+      function observeRevealTargets(root = document) {
+        const targets = root.querySelectorAll('.reveal-el, .timeline-spine');
+        if (revealObserver) {
+          targets.forEach((el) => revealObserver.observe(el));
+        } else {
+          targets.forEach((el) => el.classList.add('is-visible'));
+        }
+      }
+
+      function renderProjects() {
+        projectsGrid.innerHTML = PROJECTS
+          .map(
+            (project, idx) => `
+            <div class="reveal-el reveal-up flex" style="--reveal-delay: ${idx * 75}ms">
+              <article class="project-card-glow group w-full rounded-2xl p-px bg-gradient-to-br from-sky-400/30 via-indigo-500/20 to-cyan-400/20 hover:from-sky-400/65 hover:via-cyan-400/40 hover:to-indigo-400/50 hover:-translate-y-1 transition-all duration-300 flex">
+                <div class="w-full rounded-[15px] overflow-hidden flex flex-col justify-between backdrop-blur-sm" style="background: linear-gradient(165deg, rgba(15, 25, 54, 0.88) 0%, rgba(8, 14, 30, 0.95) 100%)">
+                  <div>
+                    <div class="relative aspect-video w-full bg-panel overflow-hidden border-b border-slate-800/80">
+                      <img
+                        src="${project.image}"
+                        alt="${project.imageAlt}"
+                        referrerpolicy="no-referrer"
+                        loading="lazy"
+                        onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                        class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300"
+                      />
+                      <div class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-panel to-slate-950 flex items-center justify-center p-6 text-center">
+                        <span class="text-xs font-medium text-slate-400">${project.title}</span>
+                      </div>
+                      <div class="absolute inset-0 pointer-events-none bg-gradient-to-t from-[#0D162E]/90 via-transparent to-transparent"></div>
+                    </div>
+
+                    <div class="p-5 sm:p-6 pb-0">
+                      <div class="flex items-center gap-2 text-xs text-slate-400 mb-2">
+                        <span class="text-sky-300/90">${project.categoryLabel}</span>
+                        <span aria-hidden="true">·</span>
+                        <span class="font-mono tabular-nums">${project.year}</span>
+                      </div>
+                      <h3 class="text-base sm:text-lg font-semibold text-slate-50 group-hover:text-sky-300 transition-colors duration-150">
+                        ${project.title}
+                      </h3>
+                      <p class="mt-2 text-sm text-slate-400 leading-relaxed">
+                        ${project.shortDesc}
+                      </p>
+                    </div>
+                  </div>
+
+                  <div class="p-5 sm:p-6 pt-4 mt-4 border-t border-slate-800/70 flex items-center justify-between gap-4">
+                    <p class="font-mono text-xs text-slate-500 truncate">${project.stack}</p>
+                    <button
+                      type="button"
+                      data-project-id="${project.id}"
+                      class="open-project-btn text-xs font-semibold bg-gradient-to-r from-sky-300 to-indigo-300 bg-clip-text text-transparent hover:brightness-125 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 rounded px-1 py-1"
+                    >
+                      Details →
+                    </button>
+                  </div>
+                </div>
+              </article>
+            </div>
+          `
+          )
+          .join('');
+
+        if (revealObserver) {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => observeRevealTargets(projectsGrid));
+          });
+        }
+
+        document.querySelectorAll('.open-project-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const found = PROJECTS.find((p) => p.id === btn.dataset.projectId);
+            if (!found) return;
+            modalImage.classList.remove('hidden');
+            modalImageFallback.classList.add('hidden');
+            modalImage.src = found.image;
+            modalImage.alt = found.imageAlt;
+            modalFallbackTitle.textContent = found.title;
+            modalImage.onerror = () => {
+              modalImage.classList.add('hidden');
+              modalImageFallback.classList.remove('hidden');
+            };
+            modalMeta.textContent = `${found.categoryLabel} · ${found.year}`;
+            modalTitle.textContent = found.title;
+            modalSummary.textContent = found.summary;
+            modalStack.textContent = found.stack;
+            modalImpact.textContent = found.impact;
+            modal.classList.remove('hidden');
+            modalCloseBtn.focus();
+          });
+        });
+      }
+
+      function renderSoftware() {
+        const marqueeItems = [
+          ...SOFTWARE_STACK,
+          ...SOFTWARE_STACK,
+          ...SOFTWARE_STACK,
+          ...SOFTWARE_STACK,
+        ];
+        softwareGrid.innerHTML = marqueeItems
+          .map(
+            (sw, idx) => `
+            <div
+              class="group relative w-36 sm:w-44 shrink-0 aspect-[4/3] rounded-xl p-px bg-gradient-to-br from-sky-400/25 via-slate-800/60 to-indigo-400/25 hover:from-sky-400/60 hover:via-cyan-400/35 hover:to-indigo-400/55 hover:shadow-[0_12px_28px_-8px_rgba(56,189,248,0.32)] transition-all duration-300 mr-4"
+              ${idx >= SOFTWARE_STACK.length ? 'aria-hidden="true"' : ''}
+            >
+              <div class="relative w-full h-full rounded-[11px] overflow-hidden bg-panel">
+                <img
+                  src="${sw.image}"
+                  alt="${idx < SOFTWARE_STACK.length ? sw.imageAlt : ''}"
+                  title="${sw.name} — ${sw.subtitle}"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover group-hover:scale-[1.04] transition-transform duration-300"
+                />
+                <div class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-panel to-slate-950 flex items-center justify-center p-2 text-center">
+                  <span class="text-xs font-semibold text-slate-300">${sw.name}</span>
+                </div>
+              </div>
+            </div>
+          `
+          )
+          .join('');
+      }
+
+      function renderCertifications() {
+        certificationsGrid.innerHTML = CERTIFICATIONS
+          .map(
+            (cert) => `
+            <figure
+              tabindex="0"
+              class="cert-card-glow group relative aspect-video w-full rounded-2xl p-px bg-gradient-to-br from-indigo-400/25 via-slate-800/70 to-sky-400/25 hover:from-sky-400/65 hover:via-indigo-400/45 hover:to-cyan-400/55 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400 transition-all duration-300"
+            >
+              <div class="relative w-full h-full rounded-[15px] overflow-hidden bg-panel">
+                <img
+                  src="${cert.image}"
+                  alt="${cert.imageAlt}"
+                  referrerpolicy="no-referrer"
+                  loading="lazy"
+                  onerror="this.classList.add('hidden'); this.nextElementSibling.classList.remove('hidden');"
+                  class="w-full h-full object-cover object-center"
+                />
+                <div class="hidden absolute inset-0 bg-gradient-to-br from-slate-900 via-panel to-slate-950 flex items-center justify-center p-6 text-center">
+                  <span class="text-xs font-semibold text-slate-300">${cert.name}</span>
+                </div>
+                <figcaption
+                  class="absolute inset-0 flex flex-col justify-end p-4 sm:p-5 bg-gradient-to-t from-[#050814]/95 via-[#050814]/65 to-transparent backdrop-blur-[2px] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100 transition-opacity duration-200 pointer-events-none"
+                >
+                  <span class="text-sm sm:text-base font-semibold text-slate-50 leading-snug">
+                    ${cert.name}
+                  </span>
+                  <span class="mt-0.5 text-xs text-sky-300/90 leading-snug">
+                    ${cert.subtitle}
+                  </span>
+                </figcaption>
+              </div>
+            </figure>
+          `
+          )
+          .join('');
+      }
+
+      function closeModal() {
+        modal.classList.add('hidden');
+      }
+
+      modalCloseBtn.addEventListener('click', closeModal);
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !modal.classList.contains('hidden')) {
+          closeModal();
+        }
+      });
+
+      renderProjects();
+      renderSoftware();
+      renderCertifications();
+
+      // Interactive Repeating Scroll-Reveal & Hero Stagger Choreography
+      (function initInteractiveTextAnimations() {
+        const allRevealEls = document.querySelectorAll('.reveal-el, .timeline-spine');
+
+        if ('IntersectionObserver' in window) {
+          revealObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                entry.target.classList.toggle('is-visible', entry.isIntersecting);
+              });
+            },
+            {
+              threshold: 0.03,
+              rootMargin: '0px 0px -12px 0px',
+            }
+          );
+
+          requestAnimationFrame(() => {
+            observeRevealTargets(document);
+          });
+
+          // Active navbar section indicator on scroll
+          const navLinks = document.querySelectorAll('.nav-link[data-nav-target]');
+          const trackedSections = ['pengalaman', 'proyek', 'software', 'sertifikasi', 'kontak']
+            .map((id) => document.getElementById(id))
+            .filter(Boolean);
+
+          const sectionObserver = new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                  const id = entry.target.id;
+                  navLinks.forEach((link) => {
+                    link.classList.toggle('is-active', link.dataset.navTarget === id);
+                  });
+                }
+              });
+            },
+            {
+              rootMargin: '-38% 0px -52% 0px',
+              threshold: 0,
+            }
+          );
+
+          trackedSections.forEach((sec) => sectionObserver.observe(sec));
+        } else {
+          allRevealEls.forEach((el) => el.classList.add('is-visible'));
+        }
+
+        // Gentle, interruptible slow smooth scroll for section anchor links
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        let anchorScrollRaf = 0;
+        let anchorScrollStart = 0;
+
+        function cancelAnchorScroll() {
+          if (anchorScrollRaf && performance.now() - anchorScrollStart > 120) {
+            cancelAnimationFrame(anchorScrollRaf);
+            anchorScrollRaf = 0;
+          }
+        }
+        window.addEventListener('wheel', cancelAnchorScroll, { passive: true });
+        window.addEventListener('touchstart', cancelAnchorScroll, { passive: true });
+
+        document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+          anchor.addEventListener('click', (e) => {
+            const targetId = anchor.getAttribute('href');
+            if (!targetId || targetId === '#') return;
+            const targetEl = document.querySelector(targetId);
+            if (!targetEl) return;
+
+            e.preventDefault();
+            if (anchorScrollRaf) {
+              cancelAnimationFrame(anchorScrollRaf);
+              anchorScrollRaf = 0;
+            }
+
+            const navbarOffset = targetId === '#topologi' ? 0 : 64;
+            const rawTop = targetEl.getBoundingClientRect().top + window.scrollY - navbarOffset;
+            const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+            const targetY = Math.max(0, Math.min(rawTop, maxScroll));
+
+            if (prefersReducedMotion || Math.abs(targetY - window.scrollY) < 4) {
+              window.scrollTo(0, targetY);
+              history.replaceState(null, '', targetId);
+              return;
+            }
+
+            const startY = window.scrollY;
+            const distance = targetY - startY;
+            const duration = Math.min(1450, Math.max(700, Math.abs(distance) * 0.55));
+            const startTime = performance.now();
+            anchorScrollStart = startTime;
+
+            function easeInOutCubic(t) {
+              return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+            }
+
+            function step(now) {
+              const elapsed = now - startTime;
+              const progress = Math.min(1, elapsed / duration);
+              window.scrollTo(0, startY + distance * easeInOutCubic(progress));
+              if (progress < 1) {
+                anchorScrollRaf = requestAnimationFrame(step);
+              } else {
+                anchorScrollRaf = 0;
+                history.replaceState(null, '', targetId);
+              }
+            }
+
+            anchorScrollRaf = requestAnimationFrame(step);
+          });
+        });
+      })();
+
+      // Transparent navbar scroll readability transition (glass blur only when scrolled)
+      const mainNavbar = document.getElementById('main-navbar');
+      const navbarDivider = document.getElementById('navbar-divider');
+      function updateNavbarTransparency() {
+        const scrolled = window.scrollY > 36;
+        mainNavbar.style.backgroundColor = scrolled ? 'rgba(5, 8, 20, 0.72)' : 'transparent';
+        mainNavbar.classList.toggle('backdrop-blur-md', scrolled);
+        mainNavbar.classList.toggle('border-slate-800/60', scrolled);
+        mainNavbar.classList.toggle('border-transparent', !scrolled);
+        navbarDivider.classList.toggle('opacity-100', scrolled);
+        navbarDivider.classList.toggle('opacity-0', !scrolled);
+        if (!scrolled) {
+          document
+            .querySelectorAll('.nav-link[data-nav-target]')
+            .forEach((link) => link.classList.remove('is-active'));
+        }
+      }
+      window.addEventListener('scroll', updateNavbarTransparency, { passive: true });
+      updateNavbarTransparency();
+
+      // Copy email interaction for direct contact
+      const copyEmailBtn = document.getElementById('copy-email-btn');
+      if (copyEmailBtn) {
+        copyEmailBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText('tito.rizky@milenetwork.co.id');
+            copyEmailBtn.textContent = 'Copied';
+            window.setTimeout(() => {
+              copyEmailBtn.textContent = 'Copy Email';
+            }, 2000);
+          } catch {
+            copyEmailBtn.textContent = 'tito.rizky@milenetwork.co.id';
+          }
+        });
+      }
+
+      // -----------------------------------------------------------------------
+      // 2. Three.js 3D Network Topology Hero Canvas
+      // -----------------------------------------------------------------------
+      (async function initNetworkTopology3D() {
+        const container = document.getElementById('network-canvas-container');
+        const fallback = document.getElementById('webgl-fallback');
+
+        // Software WebGL detection via renderer string
+        const isSoftwareGl = (() => {
+          try {
+            const probe = document.createElement('canvas');
+            const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+            if (!gl) return true;
+            const ext = gl.getExtension('WEBGL_debug_renderer_info');
+            const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+            const gpu = String(gl.getParameter(param) || '');
+            gl.getExtension('WEBGL_lose_context')?.loseContext();
+            return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+          } catch {
+            return true;
+          }
+        })();
+
+        let THREE;
+        let RoomEnvironment;
+        try {
+          const [threeMod, envMod] = await Promise.all([
+            import('https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js'),
+            import(
+              'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/environments/RoomEnvironment.js'
+            ),
+          ]);
+          THREE = threeMod;
+          RoomEnvironment = envMod.RoomEnvironment;
+        } catch {
+          fallback.classList.remove('hidden');
+          return;
+        }
+
+        // Renderer setup
+        let renderer;
+        try {
+          renderer = new THREE.WebGLRenderer({
+            antialias: !isSoftwareGl,
+            powerPreference: 'high-performance',
+            alpha: false,
+          });
+        } catch {
+          fallback.classList.remove('hidden');
+          return;
+        }
+
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0x050814);
+        scene.fog = new THREE.FogExp2(0x050814, 0.036);
+
+        const width = container.clientWidth || window.innerWidth;
+        const height = container.clientHeight || window.innerHeight;
+        const camera = new THREE.PerspectiveCamera(42, width / height, 0.1, 100);
+        camera.position.set(1.6, 4.4, 13.5);
+
+        renderer.setSize(width, height);
+        renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.18;
+        renderer.shadowMap.enabled = !isSoftwareGl;
+        renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+        container.appendChild(renderer.domElement);
+
+        // Mandatory Studio Environment Map for metallic & optical glass materials
+        const pmremGenerator = new THREE.PMREMGenerator(renderer);
+        scene.environment = pmremGenerator.fromScene(new RoomEnvironment(), 0.04).texture;
+        pmremGenerator.dispose();
+
+        // Three-point warm/cool studio lighting harmonized with aurora-indigo UI
+        const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x0f172a, 0.8);
+        scene.add(hemiLight);
+
+        const keyLight = new THREE.DirectionalLight(0xfff4e6, 2.2);
+        keyLight.position.set(8, 12, 9);
+        if (!isSoftwareGl) {
+          keyLight.castShadow = true;
+          keyLight.shadow.mapSize.set(1024, 1024);
+          keyLight.shadow.camera.left = -10;
+          keyLight.shadow.camera.right = 10;
+          keyLight.shadow.camera.top = 10;
+          keyLight.shadow.camera.bottom = -10;
+          keyLight.shadow.bias = -0.0005;
+          keyLight.shadow.normalBias = 0.02;
+        }
+        scene.add(keyLight);
+
+        const rimLight = new THREE.DirectionalLight(0x6366f1, 1.5);
+        rimLight.position.set(-9, 5, -8);
+        scene.add(rimLight);
+
+        const cyanRimLight = new THREE.DirectionalLight(0x2dd4bf, 0.9);
+        cyanRimLight.position.set(6, -2, -9);
+        scene.add(cyanRimLight);
+
+        // -------------------------------------------------------------------
+        // Restored Original: 3D Spine-Leaf & Backbone Network Topology
+        // -------------------------------------------------------------------
+        const topologyRoot = new THREE.Group();
+        scene.add(topologyRoot);
+
+        // Subtle base telemetry grid beneath topology
+        const baseGrid = new THREE.GridHelper(26, 26, 0x1e3a8a, 0x0f172a);
+        baseGrid.position.y = -2.5;
+        baseGrid.material.transparent = true;
+        baseGrid.material.opacity = 0.32;
+        baseGrid.material.polygonOffset = true;
+        baseGrid.material.polygonOffsetFactor = -1;
+        baseGrid.material.polygonOffsetUnits = -1;
+        topologyRoot.add(baseGrid);
+
+        // Materials (varied roughness/metalness for crisp studio reflection)
+        const spineHousingMat = new THREE.MeshStandardMaterial({
+          color: 0x1e293b,
+          roughness: 0.22,
+          metalness: 0.88,
+        });
+        const spineCollarMat = new THREE.MeshStandardMaterial({
+          color: 0x0f172a,
+          roughness: 0.5,
+          metalness: 0.65,
+        });
+        const spineCoreMat = new THREE.MeshStandardMaterial({
+          color: 0x38bdf8,
+          emissive: 0x0284c7,
+          emissiveIntensity: 1.4,
+          roughness: 0.18,
+          metalness: 0.3,
+        });
+        const leafHousingMat = new THREE.MeshStandardMaterial({
+          color: 0x172554,
+          roughness: 0.32,
+          metalness: 0.82,
+        });
+        const leafLedMat = new THREE.MeshBasicMaterial({ color: 0x2dd4bf });
+        const edgeCoreMat = new THREE.MeshStandardMaterial({
+          color: 0x818cf8,
+          emissive: 0x4338ca,
+          emissiveIntensity: 1.3,
+          roughness: 0.2,
+          metalness: 0.35,
+        });
+
+        // Shared geometries
+        const spineHexGeo = new THREE.CylinderGeometry(0.42, 0.46, 0.24, 6);
+        const spineRingGeo = new THREE.TorusGeometry(0.32, 0.04, 10, 24);
+        spineRingGeo.rotateX(Math.PI / 2);
+        const spineCrystalGeo = new THREE.OctahedronGeometry(0.15, 0);
+
+        const leafBoxGeo = new THREE.BoxGeometry(0.56, 0.16, 0.42);
+        const leafStripGeo = new THREE.BoxGeometry(0.38, 0.032, 0.44);
+
+        const nodes = [];
+        const nodeMeshes = [];
+
+        function createSpineNode(x, y, z) {
+          const group = new THREE.Group();
+          group.position.set(x, y, z);
+
+          const chassis = new THREE.Mesh(spineHexGeo, spineHousingMat);
+          chassis.castShadow = !isSoftwareGl;
+          chassis.receiveShadow = !isSoftwareGl;
+          group.add(chassis);
+
+          const collar = new THREE.Mesh(spineRingGeo, spineCollarMat);
+          collar.position.y = 0.13;
+          group.add(collar);
+
+          const beacon = new THREE.Mesh(spineCrystalGeo, spineCoreMat);
+          beacon.position.y = 0.25;
+          group.add(beacon);
+
+          topologyRoot.add(group);
+          const idx = nodes.length;
+          nodes.push({ pos: new THREE.Vector3(x, y, z), baseY: y, phase: idx * 0.7, tier: 'spine' });
+          nodeMeshes.push({ group, beacon });
+          return idx;
+        }
+
+        function createLeafNode(x, y, z, isEdge = false) {
+          const group = new THREE.Group();
+          group.position.set(x, y, z);
+
+          const box = new THREE.Mesh(leafBoxGeo, leafHousingMat);
+          box.castShadow = !isSoftwareGl;
+          box.receiveShadow = !isSoftwareGl;
+          group.add(box);
+
+          const led = new THREE.Mesh(leafStripGeo, isEdge ? edgeCoreMat : leafLedMat);
+          led.position.y = 0.02;
+          group.add(led);
+
+          topologyRoot.add(group);
+          const idx = nodes.length;
+          nodes.push({ pos: new THREE.Vector3(x, y, z), baseY: y, phase: idx * 0.55, tier: 'leaf' });
+          nodeMeshes.push({ group, beacon: null });
+          return idx;
+        }
+
+        // Build Spine-Leaf + Edge Peering Topology
+        const spineIndices = [];
+        const SPINE_COUNT = 4;
+        for (let i = 0; i < SPINE_COUNT; i++) {
+          const angle = (i / SPINE_COUNT) * Math.PI * 2 + Math.PI / 4;
+          spineIndices.push(createSpineNode(Math.cos(angle) * 2.1, 1.55, Math.sin(angle) * 1.8));
+        }
+
+        const leafIndices = [];
+        const LEAF_COUNT = 10;
+        for (let i = 0; i < LEAF_COUNT; i++) {
+          const angle = (i / LEAF_COUNT) * Math.PI * 2;
+          leafIndices.push(createLeafNode(Math.cos(angle) * 4.35, -1.1, Math.sin(angle) * 3.4));
+        }
+
+        const edgeLeft = createLeafNode(-5.4, 0.35, -0.8, true);
+        const edgeRight = createLeafNode(5.4, 0.35, 0.8, true);
+
+        // Topology Links
+        const edges = [];
+        // Spine-to-Spine full mesh
+        for (let i = 0; i < spineIndices.length; i++) {
+          for (let j = i + 1; j < spineIndices.length; j++) {
+            edges.push([spineIndices[i], spineIndices[j]]);
+          }
+        }
+        // Clos Spine-Leaf interconnects
+        for (let l = 0; l < leafIndices.length; l++) {
+          for (let s = 0; s < spineIndices.length; s++) {
+            edges.push([leafIndices[l], spineIndices[s]]);
+          }
+          // Adjacent leaf ring redundancy
+          edges.push([leafIndices[l], leafIndices[(l + 1) % leafIndices.length]]);
+        }
+        // Peering Edge Uplinks
+        edges.push([edgeLeft, spineIndices[1]], [edgeLeft, spineIndices[2]], [edgeLeft, leafIndices[5]]);
+        edges.push([edgeRight, spineIndices[0]], [edgeRight, spineIndices[3]], [edgeRight, leafIndices[0]]);
+
+        const linePositions = new Float32Array(edges.length * 6);
+        const lineGeo = new THREE.BufferGeometry();
+        lineGeo.setAttribute('position', new THREE.BufferAttribute(linePositions, 3));
+        const lineMat = new THREE.LineBasicMaterial({
+          color: 0x38bdf8,
+          transparent: true,
+          opacity: 0.34,
+        });
+        const linkLines = new THREE.LineSegments(lineGeo, lineMat);
+        topologyRoot.add(linkLines);
+
+        // Traveling Optical Data Packets (InstancedMesh)
+        const PACKET_COUNT = 64;
+        const packetGeo = new THREE.SphereGeometry(0.068, 10, 10);
+        const packetMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+        const packetInstanced = new THREE.InstancedMesh(packetGeo, packetMat, PACKET_COUNT);
+        packetInstanced.frustumCulled = false;
+        topologyRoot.add(packetInstanced);
+
+        const packetStates = Array.from({ length: PACKET_COUNT }, (_, i) => ({
+          edgeIdx: i % edges.length,
+          progress: (i * 0.29) % 1,
+          dir: i % 2 === 0 ? 1 : -1,
+          speed: 0.32 + (i % 6) * 0.08,
+        }));
+
+        // Ambient Network Particle Dust
+        const DUST_COUNT = 160;
+        const dustPositions = new Float32Array(DUST_COUNT * 3);
+        for (let i = 0; i < DUST_COUNT; i++) {
+          dustPositions[i * 3] = (Math.random() - 0.5) * 18;
+          dustPositions[i * 3 + 1] = (Math.random() - 0.5) * 9;
+          dustPositions[i * 3 + 2] = (Math.random() - 0.5) * 14;
+        }
+        const dustGeo = new THREE.BufferGeometry();
+        dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+        const dustMat = new THREE.PointsMaterial({
+          color: 0x7dd3fc,
+          size: 0.045,
+          transparent: true,
+          opacity: 0.45,
+        });
+        const dustPoints = new THREE.Points(dustGeo, dustMat);
+        topologyRoot.add(dustPoints);
+
+        document.addEventListener('visibilitychange', () => {
+          if (!document.hidden) {
+            lastTime = performance.now();
+          }
+        });
+
+        // Pointer parallax state
+        let pointerX = 0;
+        let pointerY = 0;
+        let smoothPointerX = 0;
+        let smoothPointerY = 0;
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+            pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+          },
+          { passive: true }
+        );
+
+        // Pre-allocated math objects (Zero GC inside tick loop)
+        const _pos = new THREE.Vector3();
+        const _scale = new THREE.Vector3(1, 1, 1);
+        const _quat = new THREE.Quaternion();
+        const _mat4 = new THREE.Matrix4();
+        const _color = new THREE.Color();
+        const _cIndigo = new THREE.Color(0x818cf8);
+        const _cSky = new THREE.Color(0x38bdf8);
+        const _cTeal = new THREE.Color(0x2dd4bf);
+        const _lookTarget = new THREE.Vector3(0.4, 0.1, 0);
+
+        camera.position.set(0.5, 2.35, 11.4);
+
+        let simTime = 0;
+        let lastTime = performance.now();
+        let frameId = 0;
+        let contextLost = false;
+
+        function updateSceneComposition() {
+          const isDesktop = window.innerWidth >= 1024;
+          topologyRoot.position.set(isDesktop ? 1.55 : 0, -0.15, -0.6);
+          _lookTarget.set(isDesktop ? 0.45 : 0, 0.05, -0.4);
+        }
+        updateSceneComposition();
+
+        function afterDraw(cb) {
+          const gl = renderer.getContext();
+          if (gl && typeof gl.fenceSync === 'function') {
+            const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+            gl.flush();
+            const poll = () => {
+              const state = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+              if (state === gl.UNSIGNALED) {
+                frameId = window.setTimeout(poll, 5);
+              } else {
+                if (sync) gl.deleteSync(sync);
+                frameId = window.setTimeout(cb, 80);
+              }
+            };
+            frameId = window.setTimeout(poll, 5);
+          } else {
+            frameId = window.setTimeout(cb, 80);
+          }
+        }
+
+        function tick(now) {
+          if (contextLost) return;
+          const rawDelta = Math.min((now - lastTime) / 1000, 0.1);
+          lastTime = now;
+          const dt = rawDelta;
+          simTime += dt;
+
+          smoothPointerX = THREE.MathUtils.damp(smoothPointerX, pointerX, 5, rawDelta);
+          smoothPointerY = THREE.MathUtils.damp(smoothPointerY, pointerY, 5, rawDelta);
+
+          // Continuous slow orbital rotation + gentle camera parallax
+          topologyRoot.rotation.y += dt * 0.11;
+          camera.position.x = THREE.MathUtils.damp(
+            camera.position.x,
+            0.5 + smoothPointerX * 1.15,
+            3.5,
+            rawDelta
+          );
+          camera.position.y = THREE.MathUtils.damp(
+            camera.position.y,
+            2.35 - smoothPointerY * 0.7,
+            3.5,
+            rawDelta
+          );
+          camera.lookAt(_lookTarget);
+
+          // Subtle vertical breathing on router/switch nodes
+          for (let i = 0; i < nodes.length; i++) {
+            const n = nodes[i];
+            const meshRef = nodeMeshes[i];
+            const offset = Math.sin(simTime * 1.35 + n.phase) * (n.tier === 'spine' ? 0.12 : 0.08);
+            n.pos.y = n.baseY + offset;
+            meshRef.group.position.y = n.pos.y;
+            if (meshRef.beacon) {
+              meshRef.beacon.rotation.y += dt * 1.1;
+            }
+          }
+
+          // Keep optical link endpoints synced with breathing nodes
+          const posAttr = lineGeo.attributes.position;
+          for (let i = 0; i < edges.length; i++) {
+            const a = nodes[edges[i][0]].pos;
+            const b = nodes[edges[i][1]].pos;
+            posAttr.setXYZ(i * 2, a.x, a.y, a.z);
+            posAttr.setXYZ(i * 2 + 1, b.x, b.y, b.z);
+          }
+          posAttr.needsUpdate = true;
+
+          // Update traveling optical packets along links
+          for (let i = 0; i < PACKET_COUNT; i++) {
+            const p = packetStates[i];
+            p.progress = (p.progress + dt * p.speed * p.dir + 1) % 1;
+            const [idxA, idxB] = edges[p.edgeIdx];
+            _pos.lerpVectors(nodes[idxA].pos, nodes[idxB].pos, p.progress);
+            _scale.set(1, 1, 1);
+            _mat4.compose(_pos, _quat, _scale);
+            packetInstanced.setMatrixAt(i, _mat4);
+
+            if (i % 3 === 0) _color.copy(_cTeal);
+            else if (i % 3 === 1) _color.copy(_cSky);
+            else _color.copy(_cIndigo);
+            packetInstanced.setColorAt(i, _color);
+          }
+          packetInstanced.instanceMatrix.needsUpdate = true;
+          if (packetInstanced.instanceColor) packetInstanced.instanceColor.needsUpdate = true;
+
+          renderer.render(scene, camera);
+
+          if (isSoftwareGl) {
+            afterDraw(() => tick(performance.now()));
+          } else {
+            frameId = requestAnimationFrame(tick);
+          }
+        }
+
+        // Resize handling
+        window.addEventListener('resize', () => {
+          const w = container.clientWidth || window.innerWidth;
+          const h = container.clientHeight || window.innerHeight;
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h);
+          renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio, 2));
+          updateSceneComposition();
+        });
+
+        // WebGL Context Loss & Restore Safety
+        renderer.domElement.addEventListener('webglcontextlost', (e) => {
+          e.preventDefault();
+          contextLost = true;
+          cancelAnimationFrame(frameId);
+          clearTimeout(frameId);
+        });
+        renderer.domElement.addEventListener('webglcontextrestored', () => {
+          contextLost = false;
+          lastTime = performance.now();
+          tick(lastTime);
+        });
+
+        // Pre-compile shaders on GPU and start render loop
+        if (!isSoftwareGl) {
+          renderer.compile(scene, camera);
+        }
+        tick(performance.now());
+      })();
+    </script>
+  </body>
+</html>
